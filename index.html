@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>CakeCraft AI | Premium Cake Customization Studio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #ff6b8b;
+            --primary-dark: #e8556e;
+            --accent: #ff8c9e;
+            --gold: #d4af37;
+            --bg-light: #fff9f7;
+            --text-light: #4a4a4a;
+            --bg-dark: #1a1a2e;
+            --text-dark: #eeeeee;
+            --card-light: #ffffff;
+            --card-dark: #16213e;
+            --success: #4caf50;
+            --warning: #ff9800;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-light);
+            transition: all 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        body.dark { background: var(--bg-dark); color: var(--text-dark); }
+        body.dark .card, body.dark .chat-panel, body.dark .preview-panel, 
+        body.dark .gallery-item, body.dark .cart-summary, body.dark .modal-content {
+            background: var(--card-dark);
+        }
+
+        /* Loader Animation */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ff6b8b, #ff8c9e);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: 0.5s;
+        }
+        .loader.hide { opacity: 0; visibility: hidden; }
+        .cake-loader { text-align: center; }
+        .loader-cake { font-size: 4rem; animation: bounce 0.5s infinite alternate; }
+        @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-20px); } }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            transition: all 0.3s;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+        }
+        body.dark .navbar { background: rgba(26, 26, 46, 0.95); }
+        .navbar.scrolled { padding: 0.7rem 5%; }
+        .logo { font-size: 1.5rem; font-weight: 700; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .logo-icon { font-size: 1.8rem; animation: rotate 4s infinite linear; }
+        @keyframes rotate { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .accent { color: var(--primary); }
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-links a { text-decoration: none; color: inherit; font-weight: 500; transition: 0.3s; cursor: pointer; position: relative; }
+        .nav-links a::after { content: ''; position: absolute; bottom: -5px; left: 0; width: 0; height: 2px; background: var(--primary); transition: 0.3s; }
+        .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+        .nav-links a:hover { color: var(--primary); }
+        .nav-icons { display: flex; gap: 1.5rem; align-items: center; }
+        .icon { cursor: pointer; transition: 0.3s; position: relative; }
+        .icon:hover { color: var(--primary); transform: scale(1.1); }
+        .cart-count { position: absolute; top: -8px; right: -12px; background: var(--primary); color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 0.7rem; display: flex; align-items: center; justify-content: center; }
+        .mobile-menu { display: none; font-size: 1.5rem; cursor: pointer; }
+
+        /* Floating Sprinkles */
+        .floating-elements { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+        .floating-sprinkle { position: absolute; animation: float 10s infinite linear; font-size: 1.2rem; }
+        .floating-sprinkle:nth-child(1) { top: 10%; left: 5%; animation-duration: 12s; }
+        .floating-sprinkle:nth-child(2) { top: 20%; right: 8%; animation-duration: 15s; }
+        .floating-sprinkle:nth-child(3) { bottom: 15%; left: 10%; animation-duration: 18s; }
+        .floating-sprinkle:nth-child(4) { bottom: 25%; right: 5%; animation-duration: 14s; }
+        .floating-sprinkle:nth-child(5) { top: 50%; left: 15%; animation-duration: 20s; }
+        .floating-sprinkle:nth-child(6) { top: 70%; right: 20%; animation-duration: 16s; }
+        @keyframes float { 0% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-30px) rotate(180deg); } 100% { transform: translateY(0) rotate(360deg); } }
+
+        /* Hero Section */
+        .hero {
+            min-height: 90vh;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 10%;
+            gap: 4rem;
+            flex-wrap: wrap;
+        }
+        .hero-content { flex: 1; }
+        .hero-content h1 { font-size: 4rem; font-family: 'Playfair Display', serif; animation: fadeInUp 0.8s ease; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .hero-cake { flex: 1; display: flex; justify-content: center; }
+        .cake-3d { position: relative; width: 300px; height: 300px; animation: floatCake 3s infinite; }
+        @keyframes floatCake { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+        .cake-layer { position: absolute; border-radius: 20px; background: linear-gradient(135deg, #ffd6e0, #ffb8c6); }
+        .layer1 { bottom: 0; width: 300px; height: 80px; border-radius: 20px 20px 30px 30px; }
+        .layer2 { bottom: 70px; left: 30px; width: 240px; height: 70px; border-radius: 20px; }
+        .layer3 { bottom: 130px; left: 60px; width: 180px; height: 60px; border-radius: 20px; }
+        .cake-candle { position: absolute; bottom: 190px; left: 140px; font-size: 2rem; animation: flicker 0.5s infinite; }
+        @keyframes flicker { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        .cake-sparkles { position: absolute; top: 20px; left: 80px; font-size: 1.5rem; animation: spin 2s infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* Buttons */
+        .btn { padding: 1rem 2rem; border: none; border-radius: 50px; font-weight: 600; cursor: pointer; transition: all 0.3s; display: inline-block; font-size: 1rem; position: relative; overflow: hidden; }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; box-shadow: 0 4px 15px rgba(255,107,139,0.3); }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(255,107,139,0.4); }
+        .btn-primary::after { content: ''; position: absolute; top: 50%; left: 50%; width: 0; height: 0; border-radius: 50%; background: rgba(255,255,255,0.3); transform: translate(-50%, -50%); transition: 0.5s; }
+        .btn-primary:active::after { width: 200px; height: 200px; }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: white; transform: translateY(-2px); }
+        .btn-success { background: var(--success); color: white; }
+        .reset-btn { background: #ff5722; color: white; border: none; padding: 0.5rem 1rem; border-radius: 50px; cursor: pointer; transition: 0.3s; }
+        .reset-btn:hover { background: #e64a19; transform: scale(1.05); }
+
+        .container { max-width: 1400px; margin: 0 auto; padding: 4rem 5%; }
+        .section-title { text-align: center; font-size: 2.5rem; margin-bottom: 3rem; }
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; }
+        .feature-card { background: var(--card-light); padding: 2rem; border-radius: 20px; text-align: center; transition: all 0.3s; cursor: pointer; }
+        .feature-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .feature-icon { font-size: 3rem; margin-bottom: 1rem; }
+        .reveal { opacity: 0; transform: translateY(30px); transition: 0.6s; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; text-align: center; }
+        .stat-card { background: linear-gradient(135deg, #fff5f0, #ffe8e0); padding: 2rem; border-radius: 20px; transition: 0.3s; }
+        .stat-card:hover { transform: scale(1.02); }
+        body.dark .stat-card { background: var(--card-dark); }
+        .stat-number { font-size: 2.5rem; font-weight: 800; color: var(--primary); }
+
+        /* Builder Page */
+        .builder-header { text-align: center; margin-bottom: 3rem; padding-top: 2rem; }
+        .builder-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        .chat-panel { background: var(--card-light); border-radius: 30px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1); transition: 0.3s; }
+        .ai-assistant { display: flex; flex-direction: column; height: 550px; }
+        .ai-avatar { padding: 1.5rem; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); display: flex; align-items: center; gap: 1rem; }
+        .ai-avatar i { font-size: 2rem; color: white; animation: pulse 1s infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        .ai-status { background: var(--success); color: white; padding: 0.2rem 0.5rem; border-radius: 20px; font-size: 0.7rem; }
+        .chat-messages { flex: 1; padding: 1rem; overflow-y: auto; display: flex; flex-direction: column; gap: 1rem; }
+        .message { display: flex; animation: slideIn 0.3s ease; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+        .ai-message { justify-content: flex-start; }
+        .user-message { justify-content: flex-end; }
+        .message-bubble { max-width: 80%; padding: 0.8rem 1.2rem; border-radius: 20px; background: var(--bg-light); line-height: 1.5; }
+        body.dark .message-bubble { background: var(--bg-dark); }
+        .user-message .message-bubble { background: var(--primary); color: white; }
+        .chat-options { padding: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap; border-top: 1px solid #eee; }
+        .chat-btn { padding: 0.5rem 1rem; border: 1px solid var(--primary); background: transparent; border-radius: 50px; cursor: pointer; transition: 0.3s; }
+        .chat-btn:hover { background: var(--primary); color: white; transform: scale(1.05); }
+
+        /* Cake Preview */
+        .preview-panel { background: var(--card-light); border-radius: 30px; padding: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .cake-preview { text-align: center; margin-bottom: 2rem; }
+        .cake-container { position: relative; width: 280px; height: 280px; margin: 0 auto; }
+        .cake-tier { position: absolute; left: 50%; transform: translateX(-50%); border-radius: 15px; transition: all 0.5s; background: linear-gradient(135deg, #ffd6e0, #ffb8c6); }
+        .tier-1 { bottom: 0; width: 240px; height: 65px; }
+        .tier-2 { bottom: 60px; width: 190px; height: 55px; }
+        .tier-3 { bottom: 110px; width: 150px; height: 50px; }
+        .cake-topper { position: absolute; bottom: 160px; left: 50%; transform: translateX(-50%); font-size: 2rem; animation: wobble 1s infinite; }
+        @keyframes wobble { 0%, 100% { transform: translateX(-50%) rotate(0deg); } 25% { transform: translateX(-50%) rotate(5deg); } 75% { transform: translateX(-50%) rotate(-5deg); } }
+        .order-summary { margin-top: 1rem; padding: 1rem; border-top: 1px solid #eee; }
+        .summary-item { display: flex; justify-content: space-between; margin-bottom: 0.8rem; }
+        .total-price { font-size: 1.2rem; font-weight: 700; color: var(--primary); margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid #eee; }
+        .reset-builder-btn { width: 100%; margin-top: 1rem; background: #ff5722; color: white; border: none; padding: 0.8rem; border-radius: 50px; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+        .reset-builder-btn:hover { background: #e64a19; transform: translateY(-2px); }
+
+        /* Progress Tracker */
+        .progress-tracker { display: flex; align-items: center; justify-content: center; margin-top: 3rem; padding: 2rem; background: var(--card-light); border-radius: 20px; flex-wrap: wrap; }
+        .progress-step { text-align: center; transition: 0.3s; }
+        .step-circle { width: 40px; height: 40px; background: #eee; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; margin-bottom: 0.5rem; transition: 0.3s; }
+        .progress-step.active .step-circle { background: var(--primary); color: white; box-shadow: 0 0 20px var(--primary); transform: scale(1.1); }
+        .progress-step.completed .step-circle { background: var(--success); color: white; }
+        .progress-line { width: 50px; height: 2px; background: #eee; margin: 0 1rem; }
+
+        /* Gallery */
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+        .gallery-item { background: var(--card-light); border-radius: 20px; overflow: hidden; transition: 0.4s; cursor: pointer; padding: 1.5rem; text-align: center; }
+        .gallery-item:hover { transform: translateY(-10px) scale(1.02); box-shadow: 0 20px 40px rgba(0,0,0,0.15); }
+        .gallery-img { height: 200px; background: linear-gradient(135deg, #ffd6e0, #ffb8c6); display: flex; align-items: center; justify-content: center; font-size: 5rem; border-radius: 15px; margin-bottom: 1rem; transition: 0.3s; }
+        .gallery-item:hover .gallery-img { transform: scale(1.05); }
+        .btn-group { display: flex; gap: 0.5rem; margin-top: 1rem; justify-content: center; }
+
+        /* Modal */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
+        .modal.active { display: flex; animation: fadeInModal 0.3s ease; }
+        @keyframes fadeInModal { from { opacity: 0; } to { opacity: 1; } }
+        .modal-content { background: white; border-radius: 30px; padding: 2rem; max-width: 500px; width: 90%; text-align: center; animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        body.dark .modal-content { background: var(--card-dark); }
+        .modal-content select, .modal-content input { width: 100%; padding: 0.8rem; margin: 0.5rem 0; border: 1px solid #ddd; border-radius: 10px; font-family: 'Poppins', sans-serif; }
+
+        /* Cart & Checkout */
+        .cart-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; }
+        .cart-items-list, .cart-summary { background: var(--card-light); border-radius: 20px; padding: 1rem; }
+        .cart-item { display: flex; gap: 1rem; padding: 1rem; border-bottom: 1px solid #eee; flex-wrap: wrap; transition: 0.3s; }
+        .cart-item:hover { background: rgba(255,107,139,0.05); }
+        .quantity-btn { width: 30px; height: 30px; border: 1px solid #ddd; background: white; cursor: pointer; border-radius: 50%; transition: 0.3s; }
+        .quantity-btn:hover { background: var(--primary); color: white; transform: scale(1.1); }
+        .edit-item-btn { background: var(--warning); color: white; border: none; padding: 0.3rem 0.8rem; border-radius: 20px; cursor: pointer; font-size: 0.7rem; margin-left: 0.5rem; }
+
+        /* Checkout Modal Form */
+        .checkout-form input { width: 100%; padding: 0.8rem; margin-bottom: 1rem; border: 1px solid #ddd; border-radius: 10px; font-family: 'Poppins', sans-serif; }
+
+        /* Footer */
+        .footer { background: #1a1a2e; color: #aaa; padding: 3rem 5% 1rem; margin-top: 4rem; }
+        .footer-content { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; }
+        .footer-section h3, .footer-section h4 { color: white; margin-bottom: 1rem; }
+        .footer-section a { color: #aaa; text-decoration: none; display: block; margin-bottom: 0.5rem; cursor: pointer; transition: 0.3s; }
+        .footer-section a:hover { color: var(--primary); transform: translateX(5px); }
+        .social-links { display: flex; gap: 1rem; }
+        .social-links a { width: 40px; height: 40px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: 0.3s; }
+        .social-links a:hover { background: var(--primary); transform: translateY(-3px); }
+        .footer-bottom { text-align: center; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1); margin-top: 2rem; }
+
+        /* Toast */
+        .toast { position: fixed; bottom: 30px; right: 30px; background: var(--success); color: white; padding: 1rem 1.5rem; border-radius: 50px; z-index: 2000; animation: slideInRight 0.5s ease; box-shadow: 0 5px 20px rgba(0,0,0,0.2); display: flex; align-items: center; gap: 0.5rem; }
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* Page Navigation */
+        .page { display: none; animation: fadeInPage 0.5s ease; }
+        @keyframes fadeInPage { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .page.active { display: block; }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .mobile-menu { display: block; }
+            .hero { flex-direction: column; text-align: center; padding: 2rem; }
+            .builder-grid { grid-template-columns: 1fr; }
+            .cart-grid { grid-template-columns: 1fr; }
+            .progress-tracker { flex-direction: column; }
+            .progress-line { width: 2px; height: 30px; margin: 0.5rem 0; }
+            .hero-content h1 { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="loader" id="loader">
+    <div class="cake-loader"><div class="loader-cake">🍰</div><p style="color:white; margin-top:1rem;">Crafting your bakery experience...</p></div>
+</div>
+
+<div class="floating-elements">
+    <div class="floating-sprinkle">✨</div><div class="floating-sprinkle">🍰</div>
+    <div class="floating-sprinkle">🎂</div><div class="floating-sprinkle">🧁</div>
+    <div class="floating-sprinkle">🌸</div><div class="floating-sprinkle">⭐</div>
+</div>
+
+<div class="navbar" id="navbar">
+    <div class="logo" onclick="showPage('home')"><span class="logo-icon">🍰</span><span class="logo-text">CakeCraft <span class="accent">AI</span></span></div>
+    <div class="nav-links" id="navLinks">
+        <a onclick="showPage('home')" class="active">Home</a>
+        <a onclick="showPage('builder')">AI Builder</a>
+        <a onclick="showPage('gallery')">Gallery</a>
+        <a onclick="showPage('about')">About</a>
+        <a onclick="showPage('contact')">Contact</a>
+    </div>
+    <div class="nav-icons">
+        <div class="icon" onclick="toggleTheme()"><i class="fas fa-moon"></i></div>
+        <div class="icon" onclick="showPage('cart')"><i class="fas fa-shopping-bag"></i><span class="cart-count" id="cartCount">0</span></div>
+        <div class="mobile-menu" onclick="toggleMobileMenu()"><i class="fas fa-bars"></i></div>
+    </div>
+</div>
+
+<!-- HOME PAGE -->
+<div id="homePage" class="page active">
+    <div class="hero">
+        <div class="hero-content">
+            <h1 class="animate-title">CakeCraft <span class="accent">AI</span></h1>
+            <p class="animate-subtitle" style="margin-top:1rem;">Your personal AI cake designer. Create the perfect cake for any occasion.</p>
+            <div class="hero-buttons" style="margin-top:2rem;">
+                <button class="btn btn-primary" onclick="showPage('builder')">Start AI Builder →</button>
+                <button class="btn btn-outline" onclick="showPage('gallery')" style="margin-left:1rem;">View Gallery</button>
+            </div>
+        </div>
+        <div class="hero-cake">
+            <div class="cake-3d"><div class="cake-layer layer1"></div><div class="cake-layer layer2"></div><div class="cake-layer layer3"></div><div class="cake-candle">🕯️</div><div class="cake-sparkles">✨</div></div>
+        </div>
+    </div>
+    <div class="container">
+        <h2 class="section-title">How It <span class="accent">Works</span></h2>
+        <div class="features-grid">
+            <div class="feature-card reveal"><div class="feature-icon">🤖</div><h3>AI Assistant</h3><p>Answer simple questions and let AI design your dream cake</p></div>
+            <div class="feature-card reveal"><div class="feature-icon">🎨</div><h3>Customize Everything</h3><p>Choose tiers, flavors, creams, toppings, and colors</p></div>
+            <div class="feature-card reveal"><div class="feature-icon">🖼️</div><h3>Design Gallery</h3><p>Browse templates or customize existing designs</p></div>
+            <div class="feature-card reveal"><div class="feature-icon">🚚</div><h3>Fresh Delivery</h3><p>Get your custom cake delivered fresh on your special day</p></div>
+        </div>
+    </div>
+    <div class="container"><div class="stats-grid">
+        <div class="stat-card"><div class="stat-number" id="happyCount">5000+</div><div>Happy Customers</div></div>
+        <div class="stat-card"><div class="stat-number" id="cakeCount">1000+</div><div>Custom Cakes</div></div>
+        <div class="stat-card"><div class="stat-number">50+</div><div>Cities Served</div></div>
+        <div class="stat-card"><div class="stat-number">24/7</div><div>AI Support</div></div>
+    </div></div>
+</div>
+
+<!-- AI BUILDER PAGE -->
+<div id="builderPage" class="page">
+    <div class="container">
+        <div class="builder-header"><h1>AI Cake <span class="accent">Builder</span></h1><p>Let our AI assistant guide you through creating your perfect cake</p></div>
+        <div class="progress-tracker" id="progressTracker">
+            <div class="progress-step active" id="step1"><div class="step-circle">1</div><div class="step-label">Occasion</div></div>
+            <div class="progress-line"></div>
+            <div class="progress-step" id="step2"><div class="step-circle">2</div><div class="step-label">Tiers</div></div>
+            <div class="progress-line"></div>
+            <div class="progress-step" id="step3"><div class="step-circle">3</div><div class="step-label">Flavors</div></div>
+            <div class="progress-line"></div>
+            <div class="progress-step" id="step4"><div class="step-circle">4</div><div class="step-label">Extras</div></div>
+        </div>
+        <div class="builder-grid">
+            <div class="chat-panel">
+                <div class="ai-assistant">
+                    <div class="ai-avatar"><i class="fas fa-robot"></i><span class="ai-status">online</span><span style="flex:1; text-align:center; color:white;">AI Cake Designer</span></div>
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message ai-message"><div class="message-bubble">Hi there! I'm your AI cake designer. 🍰<br>Let me help you create the perfect cake.</div></div>
+                        <div class="message ai-message"><div class="message-bubble">First, what's the occasion?</div></div>
+                    </div>
+                    <div class="chat-options" id="chatOptions">
+                        <button class="chat-btn" onclick="selectOccasion('Birthday')">🎂 Birthday</button>
+                        <button class="chat-btn" onclick="selectOccasion('Wedding')">💒 Wedding</button>
+                        <button class="chat-btn" onclick="selectOccasion('Anniversary')">💕 Anniversary</button>
+                        <button class="chat-btn" onclick="selectOccasion('Baby Shower')">👶 Baby Shower</button>
+                    </div>
+                </div>
+            </div>
+            <div class="preview-panel">
+                <div class="cake-preview"><div class="cake-container" id="cakePreviewContainer">
+                    <div class="cake-tier tier-1" id="tier1"></div>
+                    <div class="cake-tier tier-2" id="tier2" style="display:none;"></div>
+                    <div class="cake-tier tier-3" id="tier3" style="display:none;"></div>
+                    <div class="cake-topper" id="cakeTopper">🎂</div>
+                </div></div>
+                <div class="order-summary" id="orderSummary">
+                    <h3>Your Cake</h3>
+                    <div class="summary-item"><span>Occasion:</span><span id="summaryOccasion">—</span></div>
+                    <div class="summary-item"><span>Tiers:</span><span id="summaryTiers">—</span></div>
+                    <div class="summary-item"><span>Flavors:</span><span id="summaryFlavors">—</span></div>
+                    <div class="summary-item"><span>Cream:</span><span id="summaryCream">—</span></div>
+                    <div class="summary-item"><span>Extras:</span><span id="summaryExtras">—</span></div>
+                    <div class="summary-item total-price"><span>Total Price:</span><span id="summaryPrice">PKR 0</span></div>
+                    <button class="btn btn-primary add-to-cart-btn" id="addToCartBtn" onclick="addCurrentCakeToCart()" disabled>Add to Cart →</button>
+                    <button class="reset-builder-btn" onclick="resetBuilder()"><i class="fas fa-redo-alt"></i> Reset Cake Builder</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- GALLERY PAGE -->
+<div id="galleryPage" class="page">
+    <div class="container">
+        <div class="builder-header"><h1>Design <span class="accent">Gallery</span></h1><p>Choose a design or customize it to your taste</p></div>
+        <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+</div>
+
+<!-- CART PAGE -->
+<div id="cartPage" class="page">
+    <div class="container">
+        <div class="builder-header"><h1>Your <span class="accent">Cart</span></h1><p>Review your custom cakes before checkout</p></div>
+        <div class="cart-grid">
+            <div class="cart-items-list" id="cartItemsList"></div>
+            <div class="cart-summary">
+                <h3>Order Summary</h3>
+                <div class="summary-item"><span>Subtotal:</span><span id="subtotal">PKR 0</span></div>
+                <div class="summary-item"><span>Delivery Fee:</span><span>PKR 200</span></div>
+                <div class="summary-item total-price"><span>Total:</span><span id="total">PKR 0</span></div>
+                <button class="btn btn-primary" style="width:100%; margin-top:1rem;" onclick="showCheckoutModal()">Proceed to Checkout →</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ABOUT PAGE -->
+<div id="aboutPage" class="page">
+    <div class="container">
+        <div class="builder-header"><h1>About <span class="accent">CakeCraft AI</span></h1><p>Revolutionizing cake customization with artificial intelligence</p></div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center;">
+            <div><div class="gallery-img" style="height:300px; font-size:6rem;">🍰</div></div>
+            <div><h3>Our Story</h3><p style="line-height:1.8;">Founded in 2024, CakeCraft AI combines the art of baking with cutting-edge artificial intelligence. We believe every celebration deserves a perfect cake, and our AI helps you design exactly that.</p><p style="margin-top:1rem;">From flavor selection to tier design, our intelligent system guides you step by step to create a cake that's uniquely yours.</p></div>
+        </div>
+    </div>
+</div>
+
+<!-- CONTACT PAGE -->
+<div id="contactPage" class="page">
+    <div class="container">
+        <div class="builder-header"><h1>Get in <span class="accent">Touch</span></h1><p>We'd love to hear from you</p></div>
+        <div style="max-width: 600px; margin: 0 auto; background: var(--card-light); padding: 2rem; border-radius: 20px;">
+            <form id="contactForm">
+                <input type="text" placeholder="Your Name" style="width:100%; padding:0.8rem; margin-bottom:1rem; border:1px solid #ddd; border-radius:10px;">
+                <input type="email" placeholder="Your Email" style="width:100%; padding:0.8rem; margin-bottom:1rem; border:1px solid #ddd; border-radius:10px;">
+                <textarea rows="5" placeholder="Your Message" style="width:100%; padding:0.8rem; margin-bottom:1rem; border:1px solid #ddd; border-radius:10px;"></textarea>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Send Message ✨</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal" id="checkoutModal">
+    <div class="modal-content">
+        <h2 style="color:var(--primary);">Complete Your Order 🍰</h2>
+        <div class="checkout-form" style="margin-top:1rem;">
+            <input type="text" id="checkoutName" placeholder="Full Name" required>
+            <input type="text" id="checkoutAddress" placeholder="Delivery Address" required>
+            <input type="tel" id="checkoutPhone" placeholder="Phone Number" required>
+            <input type="date" id="checkoutDate" placeholder="Delivery Date" required>
+            <div style="display:flex; gap:1rem; margin-top:1rem;">
+                <button class="btn btn-success" style="flex:1;" onclick="placeOrder()">Confirm Order ✅</button>
+                <button class="btn btn-outline" style="flex:1;" onclick="closeCheckoutModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- EDIT DESIGN MODAL -->
+<div class="modal" id="editModal">
+    <div class="modal-content">
+        <h3 style="color:var(--primary);">✏️ Edit Your Cake</h3>
+        <div id="editModalContent"></div>
+        <div style="display:flex; gap:1rem; margin-top:1rem;">
+            <button class="btn btn-primary" style="flex:1;" onclick="saveEditedCake()">Save Changes</button>
+            <button class="btn btn-outline" style="flex:1;" onclick="closeEditModal()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <div class="footer-content">
+        <div class="footer-section"><h3>CakeCraft AI</h3><p>Smart cake customization powered by artificial intelligence.</p></div>
+        <div class="footer-section"><h4>Quick Links</h4><a onclick="showPage('builder')">AI Builder</a><a onclick="showPage('gallery')">Gallery</a><a onclick="showPage('about')">About</a></div>
+        <div class="footer-section"><h4>Contact</h4><p><i class="fas fa-phone"></i> +92 300 123 4567</p><p><i class="fas fa-envelope"></i> hello@cakecraft.ai</p></div>
+        <div class="footer-section"><h4>Follow Us</h4><div class="social-links"><a href="#"><i class="fab fa-instagram"></i></a><a href="#"><i class="fab fa-facebook"></i></a><a href="#"><i class="fab fa-twitter"></i></a></div></div>
+    </div>
+    <div class="footer-bottom"><p>&copy; 2025 CakeCraft AI. All rights reserved. | Design your dream cake 🍰</p></div>
+</footer>
+
+<script>
+    // ========== GLOBAL STATE ==========
+    let currentPage = 'home';
+    let cakeConfig = { occasion: null, tiers: 1, flavors: {}, cream: null, extras: [], totalPrice: 0 };
+    let currentStep = 1;
+    let editingItem = null;
+    let editingCartIndex = null;
+
+    const priceConfig = {
+        basePrice: 1000, perTier: 500,
+        flavors: { Chocolate: 300, Vanilla: 200, Strawberry: 250, 'Red Velvet': 400 },
+        creams: { Buttercream: 200, 'Whipped cream': 150, Fondant: 350 },
+        extras: { Candles: 100, Flowers: 300, Toppings: 150, Sprinkles: 80 }
+    };
+
+    const galleryDesigns = [
+        { id: 1, name: "Classic Birthday Cake", occasion: "Birthday", price: 2500, icon: "🎂", tiers: 2, flavor: "Vanilla", cream: "Buttercream", extras: ["Candles"] },
+        { id: 2, name: "Elegant Wedding Cake", occasion: "Wedding", price: 8500, icon: "💒", tiers: 3, flavor: "Red Velvet", cream: "Fondant", extras: ["Flowers"] },
+        { id: 3, name: "Anniversary Special", occasion: "Anniversary", price: 4500, icon: "💕", tiers: 2, flavor: "Strawberry", cream: "Whipped cream", extras: [] },
+        { id: 4, name: "Chocolate Lover's Dream", occasion: "Birthday", price: 4200, icon: "🍫", tiers: 2, flavor: "Chocolate", cream: "Buttercream", extras: ["Toppings"] },
+        { id: 5, name: "Kids Fun Cake", occasion: "Birthday", price: 2800, icon: "🎈", tiers: 1, flavor: "Vanilla", cream: "Buttercream", extras: ["Sprinkles", "Candles"] },
+        { id: 6, name: "Rose Gold Glam", occasion: "Wedding", price: 7200, icon: "🌹", tiers: 3, flavor: "Red Velvet", cream: "Fondant", extras: ["Flowers", "Toppings"] }
+    ];
+
+    // ========== INIT ==========
+    window.addEventListener('load', () => {
+        setTimeout(() => { document.getElementById('loader').classList.add('hide'); }, 1200);
+        updateCartCount();
+        loadGallery();
+        loadCartPage();
+    });
+
+    function toggleTheme() {
+        document.body.classList.toggle('dark');
+        const icon = document.querySelector('.nav-icons .icon:first-child i');
+        if (icon) icon.classList.toggle('fa-sun');
+    }
+
+    function showPage(page) {
+        currentPage = page;
+        ['home', 'builder', 'gallery', 'cart', 'about', 'contact'].forEach(p => {
+            const el = document.getElementById(p + 'Page');
+            if (el) el.classList.remove('active');
+        });
+        const activePage = document.getElementById(page + 'Page');
+        if (activePage) activePage.classList.add('active');
+        
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            const linkText = link.innerText.toLowerCase();
+            if (linkText === page || (page === 'home' && linkText === 'home')) {
+                link.classList.add('active');
+            } else {
+                link.classList.remove('active');
+            }
+        });
+        
+        if (page === 'cart') loadCartPage();
+        if (page === 'gallery') loadGallery();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileMenu() {
+        const navLinks = document.getElementById('navLinks');
+        if (navLinks.style.display === 'flex') navLinks.style.display = 'none';
+        else { navLinks.style.display = 'flex'; navLinks.style.flexDirection = 'column'; navLinks.style.position = 'absolute'; navLinks.style.top = '70px'; navLinks.style.left = '0'; navLinks.style.width = '100%'; navLinks.style.background = document.body.classList.contains('dark') ? '#1a1a2e' : 'white'; navLinks.style.padding = '1rem'; navLinks.style.zIndex = '999'; }
+    }
+
+    // ========== CART FUNCTIONS ==========
+    function updateCartCount() {
+        const cart = JSON.parse(localStorage.getItem('cakecraft_cart') || '[]');
+        const count = cart.reduce((sum, i) => sum + i.quantity, 0);
+        document.querySelectorAll('.cart-count').forEach(el => el.textContent = count);
+    }
+
+    function addToCart(item) {
+        let cart = JSON.parse(localStorage.getItem('cakecraft_cart') || '[]');
+        const existing = cart.find(i => i.id === item.id);
+        if (existing) existing.quantity++;
+        else cart.push({ ...item, quantity: 1 });
+        localStorage.setItem('cakecraft_cart', JSON.stringify(cart));
+        updateCartCount();
+        showToast(`${item.name} added to cart! 🍰`, 'success');
+        animateCartIcon();
+    }
+
+    function animateCartIcon() {
+        const icon = document.querySelector('.fa-shopping-bag');
+        if (icon) {
+            icon.style.transform = 'scale(1.3)';
+            setTimeout(() => icon.style.transform = 'scale(1)', 300);
+        }
+    }
+
+    function loadCartPage() {
+        const container = document.getElementById('cartItemsList');
+        const subtotalEl = document.getElementById('subtotal');
+        const totalEl = document.getElementById('total');
+        if (!container) return;
+        const cart = JSON.parse(localStorage.getItem('cakecraft_cart') || '[]');
+        if (cart.length === 0) {
+            container.innerHTML = '<div style="text-align:center; padding:3rem;">Your cart is empty. Start building your cake!</div>';
+            if (subtotalEl) subtotalEl.textContent = 'PKR 0';
+            if (totalEl) totalEl.textContent = 'PKR 200';
+            return;
+        }
+        container.innerHTML = cart.map((item, idx) => `
+            <div class="cart-item">
+                <div style="font-size:3rem;">${item.icon || '🍰'}</div>
+                <div style="flex:1;">
+                    <h4>${item.name}</h4>
+                    <p>${item.config?.occasion || 'Custom'} Cake | ${item.config?.tiers || 1} Tier${item.config?.tiers > 1 ? 's' : ''}</p>
+                    <p>Flavors: ${Object.values(item.config?.flavors || {}).join(', ') || item.flavor || 'Standard'}</p>
+                    <p>Extras: ${item.config?.extras?.join(', ') || item.extras?.join(', ') || 'None'}</p>
+                </div>
+                <div style="text-align:right;">
+                    <div>PKR ${item.price.toLocaleString()}</div>
+                    <div style="display:flex; gap:0.5rem; margin-top:0.5rem; flex-wrap:wrap;">
+                        <button class="quantity-btn" onclick="updateCartQuantity(${idx}, -1)">-</button>
+                        <span>${item.quantity}</span>
+                        <button class="quantity-btn" onclick="updateCartQuantity(${idx}, 1)">+</button>
+                        <button class="edit-item-btn" onclick="openEditCartItem(${idx})"><i class="fas fa-edit"></i> Edit</button>
+                        <button class="quantity-btn" onclick="removeFromCart(${idx})" style="background:#ffebee;">🗑️</button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+        const subtotal = cart.reduce((sum, i) => sum + (i.price * i.quantity), 0);
+        if (subtotalEl) subtotalEl.textContent = `PKR ${subtotal.toLocaleString()}`;
+        if (totalEl) totalEl.textContent = `PKR ${(subtotal + 200).toLocaleString()}`;
+    }
+
+    function updateCartQuantity(index, change) {
+        let cart = JSON.parse(localStorage.getItem('cakecraft_cart') || '[]');
+        if (cart[index]) {
+            cart[index].quantity += change;
+            if (cart[index].quantity <= 0) cart.splice(index, 1);
+            localStorage.setItem('cakecraft_cart', JSON.stringify(cart));
+            updateCartCount();
+            loadCartPage();
+        }
+    }
+
+    function removeFromCart(index) {
+        let cart = JSON.parse(localStorage.getItem('cakecraft_cart') || '[]');
+        cart.splice(index, 1);
+        localStorage.setItem('cakecraft_cart', JSON.stringify(cart));
+        updateCartCount();
+        loadCartPage();
+        showToast('Item removed from cart', 'info');
+    }
+
+    function openEditCartItem(index) {
+        let cart = JSON.parse(localStorage.getItem('cakecraft_cart') || '[]');
+        editingItem = cart[index];
+        editingCartIndex = index;
+        const modal = document.getElementById('editModal');
+        const content = document.getElementById('editModalContent');
+        const flavors = ['Chocolate', 'Vanilla', 'Strawberry', 'Red Velvet'];
+        const creams = ['Buttercream', 'Whipped cream', 'Fondant'];
+        const currentFlavor = editingItem.config?.flavors?.tier1 || editingItem.flavor || 'Vanilla';
+        const currentCream = editingItem.config?.cream || editingItem.cream || 'Buttercream';
+        const currentExtras = editingItem.config?.extras || editingItem.extras || [];
+        
+        content.innerHTML = `
+            <div class="form-group"><label>Occasion:</label>
+                <select id="editOccasion">${['Birthday', 'Wedding', 'Anniversary', 'Baby Shower'].map(o => `<option ${editingItem.config?.occasion === o ? 'selected' : ''}>${o}</option>`).join('')}</select>
+            </div>
+            <div class="form-group"><label>Tiers:</label>
+                <select id="editTiers" onchange="updateEditFlavors()">
+                    <option value="1" ${(editingItem.config?.tiers || 1) === 1 ? 'selected' : ''}>1 Tier</option>
+                    <option value="2" ${(editingItem.config?.tiers || 1) === 2 ? 'selected' : ''}>2 Tiers</option>
+                    <option value="3" ${(editingItem.config?.tiers || 1) === 3 ? 'selected' : ''}>3 Tiers</option>
+                </select>
+            </div>
+            <div id="editFlavorsContainer">
+                <label>Flavor:</label>
+                <select id="editFlavor1">${flavors.map(f => `<option ${currentFlavor === f ? 'selected' : ''}>${f}</option>`).join('')}</select>
+            </div>
+            <div class="form-group"><label>Cream:</label>
+                <select id="editCream">${creams.map(c => `<option ${currentCream === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+            </div>
+            <div class="form-group"><label>Extras:</label>
+                <label><input type="checkbox" id="extraCandles" ${currentExtras.includes('Candles') ? 'checked' : ''}> 🕯️ Candles (+PKR 100)</label><br>
+                <label><input type="checkbox" id="extraFlowers" ${currentExtras.includes('Flowers') ? 'checked' : ''}> 🌸 Flowers (+PKR 300)</label><br>
+                <label><input type="checkbox" id="extraToppings" ${currentExtras.includes('Toppings') ? 'checked' : ''}> ✨ Toppings (+PKR 150)</label><br>
+                <label><input type="checkbox" id="extraSprinkles" ${currentExtras.includes('Sprinkles') ? 'checked' : ''}> 🎨 Sprinkles (+PKR 80)</label>
+            </div>
+        `;
+        modal.classList.add('active');
+    }
+
+    function updateEditFlavors() {
+        const tiers = parseInt(document.getElementById('editTiers').value);
+        const container = document.getElementById('editFlavorsContainer');
+        const flavors = ['Chocolate', 'Vanilla', 'Strawberry', 'Red Velvet'];
+        let html = '';
+        for (let i = 1; i <= tiers; i++) {
+            html += `<label>Flavor for Tier ${i}:</label><select id="editFlavor${i}">${flavors.map(f => `<option>${f}</option>`).join('')}</select><br>`;
+        }
+        container.innerHTML = html;
+    }
+
+    function saveEditedCake() {
+        const occasion = document.getElementById('editOccasion').value;
+        const tiers = parseInt(document.getElementById('editTiers').value);
+        const cream = document.getElementById('editCream').value;
+        let flavors = {};
+        for (let i = 1; i <= tiers; i++) { flavors[`tier${i}`] = document.getElementById(`editFlavor${i}`).value; }
+        let extras = [];
+        if (document.getElementById('extraCandles')?.checked) extras.push('Candles');
+        if (document.getElementById('extraFlowers')?.checked) extras.push('Flowers');
+        if (document.getElementById('extraToppings')?.checked) extras.push('Toppings');
+        if (document.getElementById('extraSprinkles')?.checked) extras.push('Sprinkles');
+        
+        let price = priceConfig.basePrice + (tiers - 1) * priceConfig.perTier;
+        Object.values(flavors).forEach(f => price += priceConfig.flavors[f] || 0);
+        price += priceConfig.creams[cream] || 0;
+        extras.forEach(e => price += priceConfig.extras[e] || 0);
+        
+        const updatedItem = {
+            ...editingItem,
+            name: `${occasion} Custom Cake`,
+            config: { occasion, tiers, flavors, cream, extras },
+            price: price,
+            icon: '🍰'
+        };
+        
+        let cart = JSON.parse(localStorage.getItem('cakecraft_cart') || '[]');
+        cart[editingCartIndex] = updatedItem;
+        localStorage.setItem('cakecraft_cart', JSON.stringify(cart));
+        updateCartCount();
+        loadCartPage();
+        closeEditModal();
+        showToast('Cake updated successfully!', 'success');
+    }
+
+    function closeEditModal() { document.getElementById('editModal').classList.remove('active'); editingItem = null; editingCartIndex = null; }
+
+    // ========== CHECKOUT MODAL ==========
+    function showCheckoutModal() {
+        const cart = JSON.parse(localStorage.getItem('cakecraft_cart') || '[]');
+        if (cart.length === 0) { showToast('Your cart is empty!', 'error'); return; }
+        document.getElementById('checkoutModal').classList.add('active');
+    }
+
+    function closeCheckoutModal() { document.getElementById('checkoutModal').classList.remove('active'); }
+
+    function placeOrder() {
+        const name = document.getElementById('checkoutName').value;
+        const address = document.getElementById('checkoutAddress').value;
+        const phone = document.getElementById('checkoutPhone').value;
+        const date = document.getElementById('checkoutDate').value;
+        if (!name || !address || !phone || !date) { showToast('Please fill all fields!', 'error'); return; }
+        const cart = JSON.parse(localStorage.getItem('cakecraft_cart') || '[]');
+        const order = {
+            id: 'ORD' + Date.now(), customer: { name, address, phone }, items: cart,
+            deliveryDate: date, total: cart.reduce((sum, i) => sum + (i.price * i.quantity), 0) + 200,
+            status: 'Processing', date: new Date().toLocaleString()
+        };
+        let orders = JSON.parse(localStorage.getItem('cakecraft_orders') || '[]');
+        orders.push(order);
+        localStorage.setItem('cakecraft_orders', JSON.stringify(orders));
+        localStorage.setItem('cakecraft_cart', '[]');
+        updateCartCount();
+        closeCheckoutModal();
+        document.getElementById('checkoutName').value = '';
+        document.getElementById('checkoutAddress').value = '';
+        document.getElementById('checkoutPhone').value = '';
+        document.getElementById('checkoutDate').value = '';
+        showToast(`Order placed! Order #${order.id}`, 'success');
+        showPage('home');
+    }
+
+    // ========== GALLERY ==========
+    function loadGallery() {
+        const container = document.getElementById('galleryGrid');
+        if (!container) return;
+        container.innerHTML = galleryDesigns.map(design => `
+            <div class="gallery-item">
+                <div class="gallery-img">${design.icon}</div>
+                <h4>${design.name}</h4>
+                <p>${design.occasion} Cake</p>
+                <p style="color:var(--primary); font-weight:bold;">PKR ${design.price.toLocaleString()}</p>
+                <div class="btn-group">
+                    <button class="btn-outline" style="padding:0.5rem 1rem;" onclick="addDesignToCart(${design.id})">Add to Cart</button>
+                    <button class="btn-primary" style="padding:0.5rem 1rem;" onclick="editDesign(${design.id})">Customize</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function addDesignToCart(designId) {
+        const design = galleryDesigns.find(d => d.id === designId);
+        const cakeItem = {
+            id: Date.now(), name: design.name, config: { occasion: design.occasion, tiers: design.tiers, flavors: { tier1: design.flavor }, cream: design.cream, extras: design.extras },
+            price: design.price, icon: design.icon, quantity: 1
+        };
+        addToCart(cakeItem);
+    }
+
+    function editDesign(designId) {
+        const design = galleryDesigns.find(d => d.id === designId);
+        editingItem = { ...design, config: { occasion: design.occasion, tiers: design.tiers, flavors: { tier1: design.flavor }, cream: design.cream, extras: design.extras }, price: design.price };
+        const modal = document.getElementById('editModal');
+        const content = document.getElementById('editModalContent');
+        const flavors = ['Chocolate', 'Vanilla', 'Strawberry', 'Red Velvet'];
+        const creams = ['Buttercream', 'Whipped cream', 'Fondant'];
+        content.innerHTML = `
+            <div class="form-group"><label>Occasion:</label>
+                <select id="editOccasion">${['Birthday', 'Wedding', 'Anniversary', 'Baby Shower'].map(o => `<option ${design.occasion === o ? 'selected' : ''}>${o}</option>`).join('')}</select>
+            </div>
+            <div class="form-group"><label>Tiers:</label>
+                <select id="editTiers" onchange="updateGalleryEditFlavors()">
+                    <option value="1" ${design.tiers === 1 ? 'selected' : ''}>1 Tier</option>
+                    <option value="2" ${design.tiers === 2 ? 'selected' : ''}>2 Tiers</option>
+                    <option value="3" ${design.tiers === 3 ? 'selected' : ''}>3 Tiers</option>
+                </select>
+            </div>
+            <div id="editFlavorsContainer">
+                <label>Flavor:</label>
+                <select id="editFlavor1">${flavors.map(f => `<option ${design.flavor === f ? 'selected' : ''}>${f}</option>`).join('')}</select>
+            </div>
+            <div class="form-group"><label>Cream:</label>
+                <select id="editCream">${creams.map(c => `<option ${design.cream === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+            </div>
+            <div class="form-group"><label>Extras:</label>
+                <label><input type="checkbox" id="extraCandles" ${design.extras.includes('Candles') ? 'checked' : ''}> 🕯️ Candles (+PKR 100)</label><br>
+                <label><input type="checkbox" id="extraFlowers" ${design.extras.includes('Flowers') ? 'checked' : ''}> 🌸 Flowers (+PKR 300)</label><br>
+                <label><input type="checkbox" id="extraToppings" ${design.extras.includes('Toppings') ? 'checked' : ''}> ✨ Toppings (+PKR 150)</label><br>
+                <label><input type="checkbox" id="extraSprinkles" ${design.extras.includes('Sprinkles') ? 'checked' : ''}> 🎨 Sprinkles (+PKR 80)</label>
+            </div>
+            <div style="margin-top:1rem;">
+                <button class="btn btn-primary" style="width:100%;" onclick="saveGalleryEditedCake()">Save & Add to Cart</button>
+            </div>
+        `;
+        modal.classList.add('active');
+        window.galleryEditMode = true;
+    }
+
+    function updateGalleryEditFlavors() {
+        const tiers = parseInt(document.getElementById('editTiers').value);
+        const container = document.getElementById('editFlavorsContainer');
+        const flavors = ['Chocolate', 'Vanilla', 'Strawberry', 'Red Velvet'];
+        let html = '';
+        for (let i = 1; i <= tiers; i++) {
+            html += `<label>Flavor for Tier ${i}:</label><select id="editFlavor${i}">${flavors.map(f => `<option>${f}</option>`).join('')}</select><br>`;
+        }
+        container.innerHTML = html;
+    }
+
+    function saveGalleryEditedCake() {
+        const occasion = document.getElementById('editOccasion').value;
+        const tiers = parseInt(document.getElementById('editTiers').value);
+        const cream = document.getElementById('editCream').value;
+        let flavors = {};
+        for (let i = 1; i <= tiers; i++) { flavors[`tier${i}`] = document.getElementById(`editFlavor${i}`).value; }
+        let extras = [];
+        if (document.getElementById('extraCandles')?.checked) extras.push('Candles');
+        if (document.getElementById('extraFlowers')?.checked) extras.push('Flowers');
+        if (document.getElementById('extraToppings')?.checked) extras.push('Toppings');
+        if (document.getElementById('extraSprinkles')?.checked) extras.push('Sprinkles');
+        
+        let price = priceConfig.basePrice + (tiers - 1) * priceConfig.perTier;
+        Object.values(flavors).forEach(f => price += priceConfig.flavors[f] || 0);
+        price += priceConfig.creams[cream] || 0;
+        extras.forEach(e => price += priceConfig.extras[e] || 0);
+        
+        const cakeItem = {
+            id: Date.now(), name: `${occasion} Custom Cake`, config: { occasion, tiers, flavors, cream, extras }, price: price, icon: '🍰', quantity: 1
+        };
+        addToCart(cakeItem);
+        closeEditModal();
+        showToast('Custom cake added to cart!', 'success');
+    }
+
+    // ========== AI BUILDER ==========
+    function selectOccasion(occasion) {
+        cakeConfig.occasion = occasion;
+        addUserMessage(occasion);
+        setTimeout(() => { addAIMessage(`Wonderful! ${occasion} cake is always special. How many tiers would you like?`); showTierOptions(); }, 500);
+        updateStep(1); updateSummary();
+    }
+
+    function showTierOptions() {
+        const optionsDiv = document.getElementById('chatOptions');
+        if (optionsDiv) optionsDiv.innerHTML = `<button class="chat-btn" onclick="selectTiers(1)">🎂 1 Tier</button><button class="chat-btn" onclick="selectTiers(2)">🎂🎂 2 Tiers</button><button class="chat-btn" onclick="selectTiers(3)">🎂🎂🎂 3 Tiers</button>`;
+    }
+
+    function selectTiers(tiers) {
+        cakeConfig.tiers = tiers;
+        addUserMessage(`${tiers} tier${tiers > 1 ? 's' : ''}`);
+        updateCakePreview();
+        setTimeout(() => { addAIMessage(`Great choice! ${tiers > 1 ? 'What flavors for each tier?' : 'What flavor would you like?'}`); showFlavorOptions(tiers); }, 500);
+        updateStep(2); updateSummary();
+    }
+
+    function showFlavorOptions(tiers) {
+        const optionsDiv = document.getElementById('chatOptions');
+        const flavors = ['Chocolate', 'Vanilla', 'Strawberry', 'Red Velvet'];
+        if (tiers === 1) {
+            optionsDiv.innerHTML = flavors.map(f => `<button class="chat-btn" onclick="selectSingleFlavor('${f}')">${f}</button>`).join('');
+        } else {
+            let html = '<div style="width:100%;"><strong>Select flavors:</strong></div>';
+            for (let i = 0; i < tiers; i++) {
+                html += `<div style="margin:5px 0;"><select id="flavorSelect${i}">${flavors.map(f => `<option>${f}</option>`).join('')}</select></div>`;
+            }
+            html += `<button class="chat-btn btn-primary" onclick="selectMultipleFlavors(${tiers})">Confirm →</button>`;
+            optionsDiv.innerHTML = html;
+        }
+    }
+
+    function selectSingleFlavor(flavor) { cakeConfig.flavors = { tier1: flavor }; addUserMessage(flavor); setTimeout(() => askCreamType(), 500); updateStep(3); updateSummary(); }
+    
+    function selectMultipleFlavors(tiers) { for (let i = 0; i < tiers; i++) cakeConfig.flavors[`tier${i+1}`] = document.getElementById(`flavorSelect${i}`).value; addUserMessage(`Flavors: ${Object.values(cakeConfig.flavors).join(', ')}`); setTimeout(() => askCreamType(), 500); updateStep(3); updateSummary(); }
+    
+    function askCreamType() { addAIMessage("What cream would you like on your cake?"); document.getElementById('chatOptions').innerHTML = `<button class="chat-btn" onclick="selectCream('Buttercream')">🧁 Buttercream</button><button class="chat-btn" onclick="selectCream('Whipped cream')">🥛 Whipped Cream</button><button class="chat-btn" onclick="selectCream('Fondant')">🎨 Fondant</button>`; }
+    
+    function selectCream(cream) { cakeConfig.cream = cream; addUserMessage(cream); setTimeout(() => askExtras(), 500); updateSummary(); }
+    
+    function askExtras() { addAIMessage("Any extras? Select all that apply:"); document.getElementById('chatOptions').innerHTML = `<div><label><input type="checkbox" onchange="toggleExtra(this)" value="Candles"> 🕯️ Candles (+PKR 100)</label></div><div><label><input type="checkbox" onchange="toggleExtra(this)" value="Flowers"> 🌸 Flowers (+PKR 300)</label></div><div><label><input type="checkbox" onchange="toggleExtra(this)" value="Toppings"> ✨ Toppings (+PKR 150)</label></div><div><label><input type="checkbox" onchange="toggleExtra(this)" value="Sprinkles"> 🎨 Sprinkles (+PKR 80)</label></div><button class="chat-btn btn-primary" onclick="finishCustomization()">Done →</button>`; }
+    
+    function toggleExtra(checkbox) { if (checkbox.checked) cakeConfig.extras.push(checkbox.value); else cakeConfig.extras = cakeConfig.extras.filter(e => e !== checkbox.value); updateSummary(); }
+    
+    function finishCustomization() { addUserMessage("Done!"); calculateTotalPrice(); setTimeout(() => { addAIMessage(`Perfect! Your ${cakeConfig.occasion} cake is ready! Total: PKR ${cakeConfig.totalPrice.toLocaleString()}`); document.getElementById('chatOptions').innerHTML = `<button class="chat-btn btn-primary" onclick="addCurrentCakeToCart()">🍰 Add to Cart</button>`; document.getElementById('addToCartBtn').disabled = false; }, 500); updateStep(4); }
+    
+    function calculateTotalPrice() { let price = priceConfig.basePrice + (cakeConfig.tiers-1)*priceConfig.perTier; Object.values(cakeConfig.flavors).forEach(f=> price+=priceConfig.flavors[f]||0); if(cakeConfig.cream) price+=priceConfig.creams[cakeConfig.cream]||0; cakeConfig.extras.forEach(e=> price+=priceConfig.extras[e]||0); cakeConfig.totalPrice = price; }
+    
+    function updateCakePreview() { const t2=document.getElementById('tier2'), t3=document.getElementById('tier3'); if(t2) t2.style.display = cakeConfig.tiers>=2?'block':'none'; if(t3) t3.style.display = cakeConfig.tiers>=3?'block':'none'; }
+    
+    function updateSummary() { const s = (id,val)=> { let el=document.getElementById(id); if(el) el.textContent=val; }; s('summaryOccasion',cakeConfig.occasion||'—'); s('summaryTiers',cakeConfig.tiers?`${cakeConfig.tiers} tier${cakeConfig.tiers>1?'s':''}`:'—'); s('summaryFlavors',Object.values(cakeConfig.flavors).join(', ')||'—'); s('summaryCream',cakeConfig.cream||'—'); s('summaryExtras',cakeConfig.extras.length?cakeConfig.extras.join(', '):'None'); calculateTotalPrice(); s('summaryPrice',`PKR ${cakeConfig.totalPrice.toLocaleString()}`); }
+    
+    function updateStep(step) { for(let i=1;i<=4;i++){ const el=document.getElementById(`step${i}`); if(el){ if(i<step){ el.classList.add('completed'); el.classList.remove('active'); } else if(i===step){ el.classList.add('active'); el.classList.remove('completed'); } else{ el.classList.remove('active','completed'); } } } }
+    
+    function addUserMessage(text) { const div=document.getElementById('chatMessages'); if(div){ const msg=document.createElement('div'); msg.className='message user-message'; msg.innerHTML=`<div class="message-bubble">${text}</div>`; div.appendChild(msg); div.scrollTop=div.scrollHeight; } }
+    
+    function addAIMessage(text) { const div=document.getElementById('chatMessages'); if(div){ const msg=document.createElement('div'); msg.className='message ai-message'; msg.innerHTML=`<div class="message-bubble">${text}</div>`; div.appendChild(msg); div.scrollTop=div.scrollHeight; } }
+    
+    function addCurrentCakeToCart() { if(cakeConfig.totalPrice===0){ showToast('Complete customization first!', 'error'); return; } const cakeItem={ id:Date.now(), name:`${cakeConfig.occasion} Custom Cake`, config:{...cakeConfig}, price:cakeConfig.totalPrice, icon:'🍰', quantity:1 }; addToCart(cakeItem); setTimeout(()=>showPage('cart'),1000); }
+    
+    function resetBuilder() { cakeConfig={ occasion:null, tiers:1, flavors:{}, cream:null, extras:[], totalPrice:0 }; currentStep=1; document.getElementById('chatMessages').innerHTML=`<div class="message ai-message"><div class="message-bubble">Hi there! I'm your AI cake designer. 🍰<br>Let's start fresh!</div></div><div class="message ai-message"><div class="message-bubble">First, what's the occasion?</div></div>`; document.getElementById('chatOptions').innerHTML=`<button class="chat-btn" onclick="selectOccasion('Birthday')">🎂 Birthday</button><button class="chat-btn" onclick="selectOccasion('Wedding')">💒 Wedding</button><button class="chat-btn" onclick="selectOccasion('Anniversary')">💕 Anniversary</button><button class="chat-btn" onclick="selectOccasion('Baby Shower')">👶 Baby Shower</button>`; document.getElementById('addToCartBtn').disabled=true; updateSummary(); updateCakePreview(); updateStep(1); showToast('Builder reset! Start creating your new cake 🍰', 'info'); }
+    
+    function showToast(msg, type = 'success') { const toast = document.createElement('div'); toast.className = 'toast'; toast.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i> ${msg}`; document.body.appendChild(toast); setTimeout(() => toast.remove(), 3000); }
+
+    document.getElementById('contactForm')?.addEventListener('submit',(e)=>{ e.preventDefault(); showToast('Message sent! We\'ll get back to you soon ✨', 'success'); e.target.reset(); });
+    
+    window.addEventListener('scroll', () => { const navbar = document.getElementById('navbar'); if (window.scrollY > 50) navbar.classList.add('scrolled'); else navbar.classList.remove('scrolled'); });
+</script>
+</body>
+</html>
